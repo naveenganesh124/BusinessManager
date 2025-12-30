@@ -25,10 +25,13 @@ namespace BusinessManager.Application.Services
             var user = await _context.Users
                 .FirstOrDefaultAsync(u =>
                     u.Username == username &&
-                    u.Password == password &&
                     u.IsActive);
 
             if (user == null)
+                return null;
+
+
+            if (!BCrypt.Net.BCrypt.Verify(password, user.PasswordHash))
                 return null;
 
             var claims = new[]
